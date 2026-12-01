@@ -159,6 +159,7 @@
   function release() { hold = false; }
   function onKey(e) {
     if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'Tab') { e.preventDefault(); var x = root && root.querySelector('.pg-x'); if (x) x.focus({ preventScroll: true }); return; }
     if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); if (!e.repeat) press(); }
   }
   function onKeyUp(e) { if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') release(); }

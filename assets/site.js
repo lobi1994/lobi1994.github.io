@@ -101,16 +101,12 @@
         document.getElementById('litcount').textContent = hits.length ? 'used in ' + hits.length + (hits.length === 1 ? ' place' : ' places') : 'general skill, not tied to one role';
       }
     }
-    if (k && hits.length) {
-      var r = hits[0].getBoundingClientRect();
-      var small = matchMedia('(max-width:900px)').matches;
-      if (small || r.top < 90 || r.top > innerHeight - 120) hits[0].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' });
-    }
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button.chip');
     if (b) { show(cur === b.dataset.k ? null : b.dataset.k, b.dataset.l || b.textContent); return; }
     if (e.target.id === 'litclear') show(null);
+    if (e.target.id === 'litgo') { var t = document.querySelector('.rb.hit, .cvrow.hit'); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cur) show(null); });
   document.addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('[data-go]'); if (g) { var t = document.getElementById(g.dataset.go); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
@@ -175,4 +171,52 @@
     if (s.length >= PAGES.length && !get(DONE)) { set(DONE, '1'); setTimeout(show, 600); }
   }, { threshold: 0.6 });
   io.observe(footer);
+})();
+
+/* ---- elastic edges: the page gives a little and springs back at the very top and bottom ----
+   iPhone, iPad and Mac already do this natively, so only other systems (Windows, Linux, Android) get it. */
+(function () {
+  var apple = /iPhone|iPad|iPod|Mac/i.test(navigator.platform || '') || /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent || '');
+  if (apple || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var root = document.documentElement, parts = [document.getElementById('main'), document.querySelector('footer')].filter(Boolean);
+  if (!parts.length) return;
+  var MAX = 64, off = 0, timer = 0, startY = 0, edge = 0, active = false;
+  root.classList.add('elastic');
+  function atTop() { return window.scrollY <= 0; }
+  function atBottom() { return Math.ceil(window.scrollY + window.innerHeight) >= root.scrollHeight - 1; }
+  function busy() { return root.classList.contains('pg-open') || !!document.querySelector('.lightbox'); }
+  function apply(v, spring) {
+    off = v;
+    parts.forEach(function (p) {
+      p.style.transition = spring ? 'transform 620ms cubic-bezier(.3,1.4,.5,1)' : 'none';
+      p.style.transform = v ? 'translate3d(0,' + v.toFixed(1) + 'px,0)' : '';
+    });
+    if (spring && v === 0) setTimeout(function () { if (!off) parts.forEach(function (p) { p.style.transition = ''; p.style.transform = ''; }); }, 700);
+  }
+  function release() { clearTimeout(timer); apply(0, true); }
+  function pull(dy) {                                   // dy > 0 pulls the page down (top edge), < 0 pulls it up (bottom edge)
+    var next = off + dy * (1 - Math.min(Math.abs(off) / MAX, 0.92)) * 0.5;
+    apply(Math.max(-MAX, Math.min(MAX, next)), false);
+  }
+  addEventListener('wheel', function (e) {
+    if (busy() || e.ctrlKey) return;
+    var up = e.deltaY < 0, down = e.deltaY > 0;
+    if ((up && atTop()) || (down && atBottom())) { pull(-e.deltaY); clearTimeout(timer); timer = setTimeout(release, 110); }
+    else if (off) { release(); }
+  }, { passive: true });
+  addEventListener('touchstart', function (e) {
+    if (busy() || e.touches.length !== 1) { active = false; return; }
+    startY = e.touches[0].clientY; edge = atTop() ? 1 : atBottom() ? -1 : 0; active = !!edge;
+    if (off) { parts.forEach(function (p) { p.style.transition = 'none'; }); }
+  }, { passive: true });
+  addEventListener('touchmove', function (e) {
+    if (!active) return;
+    var dy = e.touches[0].clientY - startY;
+    if ((edge === 1 && dy > 0 && atTop()) || (edge === -1 && dy < 0 && atBottom())) {
+      var d = Math.abs(dy), v = MAX * (1 - Math.exp(-d / 180));      // soft stretch that never passes MAX
+      apply(edge === 1 ? v : -v, false);
+    } else if (off) { apply(0, true); active = false; }
+  }, { passive: true });
+  function end() { active = false; if (off) release(); }
+  addEventListener('touchend', end, { passive: true }); addEventListener('touchcancel', end, { passive: true });
 })();

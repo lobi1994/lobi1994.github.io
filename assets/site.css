@@ -71,13 +71,13 @@ h1{font-size:clamp(42px,7vw,84px);line-height:1;letter-spacing:-.04em;font-weigh
 .facts dd{margin-top:2px}
 .roles{display:grid;grid-template-columns:repeat(4,1fr);gap:40px}
 .role small{font-size:12px;color:var(--accent);letter-spacing:.08em}
-.role h3{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:10px 0 6px}
+.role h3,.role h2{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:10px 0 6px}
 .role p{font-size:14px;color:var(--mute)}
 
 /* list rows (home) */
 .bandhead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:28px}
-.row{display:grid;grid-template-columns:200px 1fr auto;gap:32px;align-items:center;padding:24px 0;border-top:1px solid var(--line);transition:padding 220ms cubic-bezier(.23,1,.32,1)}
-@media (hover:hover){a.row:hover{padding-left:10px}a.row:hover .arrow{color:var(--accent);transform:translateX(4px)}}
+.row{display:grid;grid-template-columns:200px 1fr auto;gap:32px;align-items:center;padding:24px 0;border-top:1px solid var(--line)}
+@media (hover:hover){a.row:hover .arrow{color:var(--accent);transform:translateX(4px)}}
 .row h3{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.02em;font-weight:600;line-height:1.15}
 .row p{color:var(--mute);font-size:15px;margin-top:4px}
 .arrow{font-size:22px;color:var(--mute);transition:transform 200ms cubic-bezier(.23,1,.32,1),color 150ms ease-out}
@@ -307,16 +307,17 @@ nav.toc a{margin:0;padding:0;border:0}
 .hows{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 40px}
 .hows>div{border-top:1px solid var(--line);padding-top:18px}
 .hows i{font-style:normal;color:var(--accent);font-size:13px;letter-spacing:.06em}
-.hows h4{font-size:18px;font-weight:600;letter-spacing:-.01em;margin:8px 0 6px}
+.hows h3{font-size:18px;font-weight:600;letter-spacing:-.01em;margin:8px 0 6px}
 .hows p{color:var(--soft);font-size:15px}
 .decs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 72px}
 .decs>div{border-top:1px solid var(--line);padding:18px 0 22px}
-.decs h4{font-size:17px;font-weight:600;margin-bottom:4px}
+.decs h3{font-size:17px;font-weight:600;margin-bottom:4px}
 .decs p{color:var(--soft);font-size:15px}
 .wikis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 40px;margin-top:28px}
-.wikis a{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line);transition:color 150ms ease-out,padding 220ms cubic-bezier(.23,1,.32,1)}
+.wikis a{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line);transition:color 150ms ease-out}
+.wikis a span{transition:transform 220ms cubic-bezier(.23,1,.32,1)}
 .wikis i{font-style:normal;color:var(--accent)}
-@media (hover:hover){.wikis a:hover{color:var(--accent);padding-left:6px}}
+@media (hover:hover){.wikis a:hover{color:var(--accent)}.wikis a:hover span{transform:translateX(6px)}}
 
 /* CV: experience left, skills stay in view right */
 .cvtop{padding:56px 0 48px}
@@ -531,7 +532,7 @@ footer .mail{border-bottom:1px solid var(--accent)}
 .contact svg{width:16px;height:16px;fill:currentColor}
 .contact svg.stroke{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media (hover:hover){.contact a:hover{color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:rgba(79,209,181,.08)}}
-@media (max-width:640px){.contact{display:none}.brand{margin-right:auto}}
+@media (max-width:640px){.brand{margin-right:0}}
 
 
 /* ================= mobile / touch layer ================= */
@@ -621,3 +622,26 @@ nav a:active,.contact a:active,.links a:active,.more:active,.back:active,.toc a:
 @keyframes tdfall{0%{opacity:1;translate:0 0}100%{opacity:0;translate:var(--dx,0px) 220px}}
 .td-c:nth-child(odd){--dx:24px}.td-c:nth-child(even){--dx:-24px}
 @media (prefers-reduced-motion:reduce){.td{transition:opacity 200ms ease-out;transform:translate(-50%,0)}.td.in{transform:translate(-50%,0)}}
+
+
+/* ---- design-check fixes ---- */
+html{scroll-padding-bottom:96px}
+.skip{position:absolute;left:12px;top:-80px;z-index:300;padding:10px 16px;border-radius:8px;background:var(--accent);color:#06130f;font-weight:600;font-size:14px;transition:top 150ms ease-out}
+.skip:focus{top:max(12px,env(safe-area-inset-top,0px))}
+main:focus{outline:none}
+.tlticks,.tlrow .tbar,.rb .d,.cvrow .d,.tlname em,.pfacts dd,.facts dd,.hows i,.kick,.td-s{font-variant-numeric:tabular-nums}
+.tlticks span,.d{font-variant-numeric:tabular-nums}
+#litgo{border:0;background:rgba(255,255,255,.1);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13px;color:inherit;font-family:inherit;transition:background 150ms ease-out}
+@media (hover:hover){#litgo:hover{background:rgba(255,255,255,.18)}}
+@media (pointer:coarse){#litgo{padding:11px 16px}}
+@media (max-width:640px){
+  .contact{display:flex;margin-left:6px}
+  .contact a:not(.mail){display:none}
+  .brand{margin-right:0}
+  header nav{margin-left:auto}
+}
+@media (max-width:420px){header nav a[href="index.html"]{display:none}}
+
+/* elastic edges: no browser glow / pull-to-refresh where the page does its own spring */
+html.elastic{overscroll-behavior-y:none}
+@media (prefers-reduced-motion:reduce){html.elastic{overscroll-behavior-y:auto}}
