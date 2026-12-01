@@ -74,23 +74,25 @@
 
   /* ---------- game logic ---------- */
   function reset() {
-    state = 'ready'; y = H / 2; vy = 0; hold = false; score = 0; dist = 0; magnets = 0; objs = []; pops = []; spawnIn = 1.7; bob = 0;
+    state = 'ready'; y = H / 2; vy = 0; hold = false; score = 0; dist = 0; magnets = 0; objs = []; pops = []; spawnIn = 0.9; bob = 0; spawned = 0;
   }
+  var spawned = 0;
   function spawn() {
+    if (spawned++ < 2) { objs.push({ k: 'm', x: W + 80, y: rnd(H * 0.3, H * 0.7), r: 15 }); spawnIn = 1.3; return; }   // warm-up: easy magnets first
     var cs = Math.max(0.65, Math.min(1, W / 900)), r = rnd(24, 38) * cs, cy = rnd(36, H - 36), puffs = [[0, 0, r], [r * 0.9, r * 0.25, r * 0.8], [-r * 0.85, r * 0.3, r * 0.7], [r * 0.15, -r * 0.55, r * 0.65]];
     objs.push({ k: 'c', x: W + 100, y: cy, r: r * 1.05, puffs: puffs });
     if (Math.random() < 0.7) {
-      var my = cy + (Math.random() < 0.5 ? -1 : 1) * rnd(r + 70 * KY, r + 130 * KY); if (my < 34 || my > H - 34) my = cy > H / 2 ? 40 : H - 40;
+      var my = cy > H / 2 ? rnd(40, H * 0.4) : rnd(H * 0.6, H - 40);
       objs.push({ k: 'm', x: W + 100 + rnd(130, 260) * KX, y: my, r: 15 });
     }
-    spawnIn = Math.max(0.55, rnd(0.95, 1.5) - Math.min(score, 120) / 300);
+    spawnIn = Math.max(0.8, rnd(1.5, 2.1) - Math.min(score, 120) / 300);
   }
   function update(dt) {
-    var sp = (200 + Math.min(score, 160) * 1.5) * KX;
+    var sp = (165 + Math.min(score, 160) * 1.3) * KX;
     if (state === 'ready') { bob += dt; return; }
     if (state !== 'play') return;
     dist += sp * dt;
-    vy += (hold ? -1250 : 820) * KY * dt; vy = Math.max(-330 * KY, Math.min(380 * KY, vy)); y += vy * dt;
+    vy += (hold ? -1000 : 640) * KY * dt; vy = Math.max(-280 * KY, Math.min(300 * KY, vy)); y += vy * dt;
     var lim = 34 * PS; if (y < lim) { y = lim; vy = 0; } if (y > H - lim) { y = H - lim; vy = 0; }
     spawnIn -= dt; if (spawnIn <= 0) spawn();
     var px = Math.max(60 * PS, W * 0.2);
@@ -98,8 +100,8 @@
       var o = objs[i]; o.x -= sp * dt;
       if (o.x < -160) { objs.splice(i, 1); continue; }
       var dx = o.x - px, dy = o.y - y;
-      if (o.k === 'c' && dx * dx + dy * dy < Math.pow(o.r * 0.8 + 19 * PS, 2)) return gameOver();
-      if (o.k === 'm' && dx * dx + dy * dy < Math.pow(o.r + 24 * PS, 2)) { objs.splice(i, 1); magnets++; pops.push({ x: o.x, y: o.y, t: 0 }); }
+      if (o.k === 'c' && dx * dx + dy * dy < Math.pow(o.r * 0.62 + 13 * PS, 2)) return gameOver();
+      if (o.k === 'm' && dx * dx + dy * dy < Math.pow(o.r + 28 * PS, 2)) { objs.splice(i, 1); magnets++; pops.push({ x: o.x, y: o.y, t: 0 }); }
     }
     score = Math.floor(dist / 45) + magnets * 10;
     for (var j = pops.length - 1; j >= 0; j--) { pops[j].t += dt; if (pops[j].t > 0.6) pops.splice(j, 1); }
@@ -132,7 +134,7 @@
       c.fillStyle = 'rgba(8,14,28,.55)'; c.fillRect(0, 0, W, H);
       c.textAlign = 'center'; c.fillStyle = '#fff';
       c.font = '700 ' + (W < 480 ? 24 : 30) + 'px system-ui,sans-serif';
-      c.fillText(state === 'ready' ? 'Fly the toy plane' : 'Score ' + score, W / 2, H / 2 - 22);
+      c.fillText(state === 'ready' ? 'Fly the toy plane' : 'Hit a cloud! Score ' + score, W / 2, H / 2 - 22);
       c.font = '500 ' + (W < 480 ? 14 : 16) + 'px system-ui,sans-serif'; c.fillStyle = 'rgba(255,255,255,.85)';
       c.fillText(state === 'ready' ? (W < 480 ? 'Hold to climb, let go to sink.' : 'Hold to climb, let go to sink. Dodge the storm clouds, catch the magnets.') : (score >= best && score > 0 ? 'New best! ' : 'Best ' + best + '. ') + 'Tap or press Space to fly again.', W / 2, H / 2 + 10);
       if (state === 'ready') { if (W < 480) c.fillText('Dodge the clouds, catch the magnets.', W / 2, H / 2 + 32); c.fillText(W < 480 ? 'At 60 points it gets dark and the plane glows.' : 'At 60 points the night comes, and the nose and windows glow.', W / 2, H / 2 + (W < 480 ? 54 : 36)); }
